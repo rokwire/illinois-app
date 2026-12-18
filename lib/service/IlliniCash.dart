@@ -42,14 +42,12 @@ import 'package:xml/xml.dart';
 class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   static const String notifyPaymentSuccess  = "edu.illinois.rokwire.illinicash.payment.success";
-  static const String notifyBallanceUpdated  = "edu.illinois.rokwire.illinicash.ballance.updated";
-  static const String notifyEligibilityUpdated  = "edu.illinois.rokwire.illinicash.eligibility.updated";
+  static const String notifyBalanceUpdated  = "edu.illinois.rokwire.illinicash.balance.updated";
   static const String notifyStudentClassificationUpdated  = "edu.illinois.rokwire.illinicash.student.classification.updated";
 
   static const String uiucAccessToken      = 'access_token';
 
-  IlliniCashEligibility?       _eligibility;
-  IlliniCashBallance?          _ballance;
+  IlliniCashBalance?          _balance;
   IlliniStudentClassification? _studentClassification;
 
   DateTime? _pausedDateTime;
@@ -81,9 +79,8 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   @override
   Future<void> initService() async {
-    if (_enabled) {
-      _eligibility = IlliniCashEligibility.fromJson(JsonUtils.decodeMap(Storage().illiniCashEligibility));
-      _ballance = IlliniCashBallance.fromJson(JsonUtils.decodeMap(Storage().illiniCashBallance));
+    if (enabled) {
+      _balance = IlliniCashBalance.fromJson(JsonUtils.decodeMap(Storage().illiniCashBalance));
       _studentClassification = IlliniStudentClassification.fromJson(JsonUtils.decodeMap(Storage().illiniStudentClassification));
       updateBalance();
       await super.initService();
@@ -99,7 +96,7 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   @override
   void onNotification(String name, dynamic param) {
-    if(_enabled) {
+    if(enabled) {
       if (name == AppLivecycle.notifyStateChanged) {
         _onAppLivecycleStateChanged(param);
       }
@@ -150,86 +147,30 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   // Ballances
 
-  IlliniCashEligibility? get eligibility {
-    return _eligibility;
-  }
-
-  IlliniCashBallance? get ballance {
-    return _ballance;
+  IlliniCashBalance? get ballance {
+    return _balance;
   }
 
   Future<void> updateBalance() async {
-    if(_enabled) {
-      dynamic studentSummary = await _loadStudentSummary();
-      if (studentSummary is IlliniStudentSummary) {
-        _applyEligibility(studentSummary.eligibility);
-        _applyStudentClassifiction(studentSummary.classification);
-        
-        bool? eligible = studentSummary.eligibility?.eligible;
-        if (eligible == true) {
-          Response? response = _enabled ?
-            await Network().get("${Config().illiniCashUrl}/Balances/${Auth2().uin}", auth: this,
-              analyticsUrl: "${Config().illiniCashUrl}/Balances/${Analytics.LogAnonymousUin}",
-            ) : null;
-          if ((response != null) && (response.statusCode >= 200) && (response.statusCode <= 301)) {
-            IlliniCashBallance? ballance = IlliniCashBallance.fromJson(JsonUtils.decode(response.body));
-            if (ballance != null) {
-              _applyBallance(ballance);
-            }
-          }
-        }
-        else if (eligible == false) {
-          _applyBallance(null);
-          _applyStudentClassifiction(null);
+    if(enabled) {
+      Response? response = await Network().get("${Config().illiniCashUrl}/Balances/${Auth2().uin}",
+        auth: this,
+        analyticsUrl: "${Config().illiniCashUrl}/Balances/${Analytics.LogAnonymousUin}"
+      );
+      if ((response != null) && (response.statusCode >= 200) && (response.statusCode <= 301)) {
+        IlliniCashBalance? balance = IlliniCashBalance.fromJson(JsonUtils.decode(response.body));
+        if (balance != null) {
+          _applyBalance(balance);
         }
       }
-      else if (studentSummary == false) {
-        _applyEligibility(null);
-        _applyBallance(null);
-        _applyStudentClassifiction(null);
-      }
     }
   }
 
-  Future<dynamic> loadStudentSummaryResponse() async {
-    String? uin = Auth2().uin;
-
-    if ((Config().illiniCashUrl != null) && StringUtils.isNotEmpty(_networkAuthHeaderToken) && StringUtils.isNotEmpty(uin)) {
-      String url =  "${Config().illiniCashUrl}/StudentSummary/$uin";
-      String analyticsUrl = "${Config().illiniCashUrl}/StudentSummary/${Analytics.LogAnonymousUin}";
-      Response? response;
-      try { response = await Network().get(url, analyticsUrl: analyticsUrl, auth: this); } on Exception catch(e) { print(e.toString()); }
-      return response;
-    }
-    else {
-      return false; // eligible not available
-    }
-  }
-
-  Future<dynamic> _loadStudentSummary() async {
-    dynamic result = await loadStudentSummaryResponse();
-    if (result is Response) {
-      return ((result.statusCode >= 200) && (result.statusCode <= 301)) ?
-         IlliniStudentSummary.fromJson(JsonUtils.decodeMap(result.body)) : null; // "request succeeded" vs "request failed, eligible not determined"
-    }
-    else {
-      return result; // eligible not available
-    }
-  }
-
-  void _applyEligibility(IlliniCashEligibility? value) {
-    if (_eligibility != value) {
-      _eligibility = value;
-      Storage().illiniCashEligibility = JsonUtils.encode(value?.toJson());
-      NotificationService().notify(notifyEligibilityUpdated, null);
-    }
-  }
-
-  void _applyBallance(IlliniCashBallance? value) {
-    if (_ballance != value) {
-      _ballance = value;
-      Storage().illiniCashBallance = JsonUtils.encode(value?.toJson());
-      NotificationService().notify(notifyBallanceUpdated, null);
+  void _applyBalance(IlliniCashBalance? value) {
+    if (_balance != value) {
+      _balance = value;
+      Storage().illiniCashBalance = JsonUtils.encode(value?.toJson());
+      NotificationService().notify(notifyBalanceUpdated, null);
     }
   }
 
@@ -239,17 +180,8 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
     return _studentClassification;
   }
 
-  void _applyStudentClassifiction(IlliniStudentClassification? value) {
-    if (_studentClassification != value) {
-      _studentClassification = value;
-      Storage().illiniStudentClassification = JsonUtils.encode(value?.toJson());
-      NotificationService().notify(notifyStudentClassificationUpdated, null);
-    }
-  }
-
-
   Future<List<IlliniCashTransaction>?> loadTransactionHistory(DateTime? startDate, DateTime? endDate) async {
-    if (_enabled && (startDate != null) && (endDate != null) && endDate.isAfter(startDate)) {
+    if (enabled && (startDate != null) && (endDate != null) && endDate.isAfter(startDate)) {
       String uin = Auth2().uin ?? "";
       String? startDateFormatted = DateTimeUtils.dateTimeToString(startDate, format: IlliniCashTransaction.dateFormat);
       String? endDateFormatted = DateTimeUtils.dateTimeToString(endDate, format: IlliniCashTransaction.dateFormat);
@@ -266,7 +198,7 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   Future<List<MealPlanTransaction>?> loadMealPlanTransactionHistory(DateTime? startDate, DateTime? endDate) async {
     // TMP: "[{\"Amount\":\"1\",\"Date\":\"2017-01-19 18:24:09 \",\"Location\":\"IKE\",\"Description\":\"LateDinner\"},{\"Amount\":\"1\",\"Date\":\"2017-01-19 11:41:07 \",\"Location\":\"IKE\",\"Description\":\"EarlyLunch\"},{\"Amount\":\"1\",\"Date\":\"2017-01-18 18:42:01 \",\"Location\":\"IKE\",\"Description\":\"LateDinner\"},{\"Amount\":\"1\",\"Date\":\"2017-01-18 11:36:14 \",\"Location\":\"IKE\",\"Description\":\"EarlyLunch\"},{\"Amount\":\"1\",\"Date\":\"2017-01-17 18:40:11 \",\"Location\":\"IKE\",\"Description\":\"LateDinner\"},{\"Amount\":\"1\",\"Date\":\"2017-01-17 11:27:49 \",\"Location\":\"IKE\",\"Description\":\"EarlyLunch\"},{\"Amount\":\"1\",\"Date\":\"2017-01-16 18:40:20 \",\"Location\":\"IKE\",\"Description\":\"LateDinner\"},{\"Amount\":\"1\",\"Date\":\"2017-01-16 12:42:43 \",\"Location\":\"IKE\",\"Description\":\"Lunch\"}]";
-    if (_enabled && startDate != null && endDate != null && endDate.isAfter(startDate)) {
+    if (enabled && startDate != null && endDate != null && endDate.isAfter(startDate)) {
       String uin = Auth2().uin ?? "";
       String? startDateFormatted = DateTimeUtils.dateTimeToString(startDate, format: IlliniCashTransaction.dateFormat);
       String? endDateFormatted = DateTimeUtils.dateTimeToString(endDate, format: IlliniCashTransaction.dateFormat);
@@ -283,7 +215,7 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
 
   Future<List<CafeCreditTransaction>?> loadCafeCreditTransactionHistory(DateTime? startDate, DateTime? endDate) async {
     // TMP "[{\"Date\":\"1/18/2019 10:55:06 AM\",\"Description\":\"Rollover\",\"Location\":\"OFFICE-CDHAYES1\",\"Amount\":\"100.0\"}]";
-    if (_enabled && startDate != null && endDate != null && endDate.isAfter(startDate)) {
+    if (enabled && startDate != null && endDate != null && endDate.isAfter(startDate)) {
       String uin = Auth2().uin ?? "";
       String? startDateFormatted = DateTimeUtils.dateTimeToString(startDate, format: IlliniCashTransaction.dateFormat);
       String? endDateFormatted = DateTimeUtils.dateTimeToString(endDate, format: IlliniCashTransaction.dateFormat);
@@ -322,7 +254,7 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
   // BuyIlliniCash
 
   Future<void> buyIlliniCash({String? firstName, String? lastName, String? uin, String? email, String? cc, String? expiry, String? cvv, double? amount}) async {
-    if(_enabled) {
+    if(enabled) {
       try {
         if (!_buyIlliniCashInProgress) {
           _buyIlliniCashInProgress = true;
@@ -566,7 +498,7 @@ class IlliniCash with Service, NetworkAuthProvider, NotificationsListener {
   /////////////////////////
   // Enabled
 
-  bool get _enabled => StringUtils.isNotEmpty(Config().illiniCashUrl);
+  bool get enabled => StringUtils.isNotEmpty(Config().illiniCashUrl);
 
   /////////////////////////
   // Helpers

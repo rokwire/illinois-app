@@ -65,8 +65,7 @@ class _WalletMealPlanPageState extends State<WalletMealPlanPage> with Notificati
   void initState() {
     NotificationService().subscribe(this, [
       IlliniCash.notifyPaymentSuccess,
-      IlliniCash.notifyBallanceUpdated,
-      IlliniCash.notifyEligibilityUpdated,
+      IlliniCash.notifyBalanceUpdated,
     ]);
 
     _illiniCashLoading = (IlliniCash().ballance == null);
@@ -89,12 +88,9 @@ class _WalletMealPlanPageState extends State<WalletMealPlanPage> with Notificati
 
   @override
   void onNotification(String name, dynamic param) {
-    if (name == IlliniCash.notifyBallanceUpdated) {
+    if (name == IlliniCash.notifyBalanceUpdated) {
       setState(() {});
       _updateHistory();
-    }
-    else if (name == IlliniCash.notifyEligibilityUpdated) {
-      setState(() {});
     }
     else if (name == IlliniCash.notifyPaymentSuccess) {
       _updateHistory();
@@ -180,20 +176,15 @@ class _WalletMealPlanPageState extends State<WalletMealPlanPage> with Notificati
     List<Widget> widgets = [];
 
     if (Auth2().isLoggedIn) {
-      if (_illiniCashLoading) {
-        widgets.add(VerticalTitleValueSection(title: '', value: '',));
+      if (IlliniCash().enabled == false) {
+        widgets.add(Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Padding(padding: EdgeInsets.symmetric(vertical: 16), child:
+            Text('Failed to identify meal plan URL', textAlign: TextAlign.center, style: Styles().textStyles.getTextStyle("widget.message.regular.fat"))
+          )
+        ]));
       }
-      else if (IlliniCash().eligibility?.eligible == false) {
-        String title = Localization().getStringEx('panel.settings.meal_plan.label.ineligible', 'Ineligible');
-        String? status = StringUtils.isNotEmpty(IlliniCash().eligibility?.accountStatus) ? IlliniCash().eligibility?.accountStatus :
-          Localization().getStringEx('panel.settings.meal_plan.label.ineligible_status', 'You are not eligibile for Meal Plan');
-
-        widgets.add(VerticalTitleValueSection(
-          title: title,
-          titleTextStyle: Styles().textStyles.getTextStyle("widget.title.large.extra_fat"),
-          value: status,
-          valueTextStyle: Styles().textStyles.getTextStyle("widget.detail.medium"),
-        ));
+      else if (_illiniCashLoading) {
+        widgets.add(VerticalTitleValueSection(title: '', value: '',));
       }
       else {
         widgets.add(VerticalTitleValueSection(

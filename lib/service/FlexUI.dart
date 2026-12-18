@@ -40,7 +40,7 @@ class FlexUI extends rokwire.FlexUI {
     super.createService();
     NotificationService().subscribe(this,[
       Auth2.notifyCardChanged,
-      IlliniCash.notifyBallanceUpdated,
+      IlliniCash.notifyBalanceUpdated,
       IlliniCash.notifyStudentClassificationUpdated,
     ]);
   }
@@ -64,7 +64,7 @@ class FlexUI extends rokwire.FlexUI {
   void onNotification(String name, dynamic param) {
     super.onNotification(name, param);
     if ((name == Auth2.notifyCardChanged) ||
-        (name == IlliniCash.notifyBallanceUpdated) ||
+        (name == IlliniCash.notifyBalanceUpdated) ||
         (name == IlliniCash.notifyStudentClassificationUpdated))
     {
       updateContent();

@@ -20,7 +20,7 @@ import 'package:rokwire_plugin/utils/utils.dart';
 //////////////////////////////
 /// IlliniCashBallance
 
-class IlliniCashBallance {
+class IlliniCashBalance {
   final String? mealPlanName;
   final double? balance;
   final double? cafeCreditBalance;
@@ -28,7 +28,7 @@ class IlliniCashBallance {
   final String? status;
   final bool? housingResidenceStatus;
 
-  IlliniCashBallance(
+  IlliniCashBalance(
       {this.mealPlanName,
       this.balance,
       this.cafeCreditBalance,
@@ -36,8 +36,8 @@ class IlliniCashBallance {
       this.status,
       this.housingResidenceStatus});
 
-  static IlliniCashBallance? fromJson(Map<String, dynamic>? json) {
-    return (json != null) ? IlliniCashBallance(
+  static IlliniCashBalance? fromJson(Map<String, dynamic>? json) {
+    return (json != null) ? IlliniCashBalance(
       mealPlanName:           JsonUtils.stringValue(json['MealPlanName']) ,
       balance:                JsonUtils.doubleValue(json['IllinCashBalance']) ,
       cafeCreditBalance:      JsonUtils.doubleValue(json['CafeCreditBalance']),
@@ -71,7 +71,7 @@ class IlliniCashBallance {
 
   @override
   bool operator ==(other) =>
-    other is IlliniCashBallance &&
+    other is IlliniCashBalance &&
       other.mealPlanName == mealPlanName &&
       other.balance == balance &&
       other.cafeCreditBalance == cafeCreditBalance &&

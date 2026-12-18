@@ -65,8 +65,7 @@ class _WalletIlliniCashPageState extends State<WalletIlliniCashPage> with Notifi
   void initState() {
     NotificationService().subscribe(this, [
       IlliniCash.notifyPaymentSuccess,
-      IlliniCash.notifyBallanceUpdated,
-      IlliniCash.notifyEligibilityUpdated,
+      IlliniCash.notifyBalanceUpdated,
     ]);
 
     _illiniCashLoading = (IlliniCash().ballance == null);
@@ -90,12 +89,9 @@ class _WalletIlliniCashPageState extends State<WalletIlliniCashPage> with Notifi
 
   @override
   void onNotification(String name, dynamic param) {
-    if (name == IlliniCash.notifyBallanceUpdated) {
+    if (name == IlliniCash.notifyBalanceUpdated) {
       setState(() {});
       _updateHistory();
-    }
-    else if (name == IlliniCash.notifyEligibilityUpdated) {
-      setState(() {});
     }
     else if (name == IlliniCash.notifyPaymentSuccess) {
       _updateHistory();
@@ -126,18 +122,6 @@ class _WalletIlliniCashPageState extends State<WalletIlliniCashPage> with Notifi
     Widget contentWidget;
     if (_illiniCashLoading) {
       contentWidget = VerticalTitleValueSection(title: '', value: '',);
-    }
-    else if (IlliniCash().eligibility?.eligible == false) {
-      String title = Localization().getStringEx('panel.settings.illini_cash.label.ineligible', 'Ineligible');
-      String? status = StringUtils.isNotEmpty(IlliniCash().eligibility?.accountStatus) ? IlliniCash().eligibility?.accountStatus :
-        Localization().getStringEx('panel.settings.illini_cash.label.ineligible_status', 'You are not eligibile for Illini Cash');
-
-      contentWidget = VerticalTitleValueSection(
-        title: title,
-        titleTextStyle: Styles().textStyles.getTextStyle("widget.title.large.extra_fat"),
-        value: status,
-        valueTextStyle: Styles().textStyles.getTextStyle("widget.detail.medium"),
-      );
     }
     else {
       contentWidget = VerticalTitleValueSection(
