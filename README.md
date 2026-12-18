@@ -113,6 +113,10 @@ googleMapsApiKey=XXXXXXXXXXXXXXXXXXXXXX-XXXXXXXXXXXXXXXX
 #### • android/app/src/illinois/tst/google-services.json
 The Firebase configuration file for Android generated from Google Firebase console.
 
+#### • assets/ca/housing_ws_ca_bundle.pem
+Public certificate bundle for users on Android 14 and below.
+
+
 ### Build the project
 
 ```

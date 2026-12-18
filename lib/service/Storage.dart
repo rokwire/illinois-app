@@ -164,8 +164,8 @@ class Storage extends rokwire.Storage with NotificationsListener {
   set illiniCashEligibility(String? value) =>  setEncryptedStringWithName(illiniCashEligibilityKey, value);
 
   static const String illiniCashBallanceKey  = '_illinicash_ballance';
-  String? get illiniCashBallance => getEncryptedStringWithName(illiniCashBallanceKey);
-  set illiniCashBallance(String? value) =>  setEncryptedStringWithName(illiniCashBallanceKey, value);
+  String? get illiniCashBalance => getEncryptedStringWithName(illiniCashBallanceKey);
+  set illiniCashBalance(String? value) =>  setEncryptedStringWithName(illiniCashBallanceKey, value);
 
   static const String illiniStudentClassificationKey  = '_illini_student_classification';
   String? get illiniStudentClassification => getEncryptedStringWithName(illiniStudentClassificationKey);

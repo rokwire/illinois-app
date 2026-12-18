@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [8.2.20] - 2026-12-18
+### Fixed
+- Implement temporary fix for older Android users unable to access meal plan/dining info[#6062](https://github.com/rokwire/illinois-app/issues/6062).
+
+## [8.2.19] - 2026-12-03
+### Removed
+- Removed deprecated Illini Cash eligibility checks app-wide [#6062](https://github.com/rokwire/illinois-app/issues/6062).
+
 ## [8.2.18] - 2026-09-03
 ### Changed
 - Clean up PollCard, update max option progress and text colors [#6046](https://github.com/rokwire/illinois-app/issues/6046).
